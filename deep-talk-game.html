@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Let's Deep Talk!</title>
+<style>
+/* ================================================================
+   PHASE 1: CSS Design System — Spotify Dark Theme
+   ================================================================ */
+
+/* -------- Design Tokens -------- */
+:root {
+  /* Background */
+  --bg-primary: #121212;
+  --bg-secondary: #181818;
+  --bg-card: #282828;
+  --bg-card-back: #1a1a2e;
+
+  /* Brand */
+  --green: #1DB954;
+  --green-glow: rgba(29, 185, 84, 0.3);
+
+  /* Text */
+  --text-primary: #FFFFFF;
+  --text-secondary: #B3B3B3;
+  --text-muted: #727272;
+
+  /* Function Card Colors */
+  --color-gold: #D4AF37;
+  --color-red: #E53935;
+  --color-blue: #42A5F5;
+  --color-purple: #9C27B0;
+  --color-orange: #FF9800;
+
+  /* Card Dimensions (mobile baseline) */
+  --card-w: 300px;
+  --card-h: 420px;
+  --card-radius: 16px;
+
+  /* Spacing */
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+/* -------- Reset -------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%; overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+               "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  touch-action: manipulation;
+}
+
+/* -------- Screen Container -------- */
+.screen {
+  display: none;
+  position: fixed; inset: 0;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+.screen.active { display: flex; }
+
+/* ================================================================
+   HOME SCREEN
+   ================================================================ */
+#home-screen {
+  justify-content: center;
+  gap: 24px;
+  padding: 40px 24px;
+}
+
+/* Logo */
+.home-logo {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+  margin-bottom: 16px;
+}
+.home-logo .logo-icon {
+  width: 64px; height: 64px;
+  border-radius: 18px;
+  background: var(--green);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 32px var(--green-glow);
+}
+.logo-quote {
+  display: block; font-size: 52px; font-weight: 900; line-height: 1;
+  color: #000;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
+  transform: translate(-25%, 20%);
+}
+.home-logo h1 {
+  font-size: 28px; font-weight: 700;
+  color: var(--green); letter-spacing: 0.5px;
+  text-align: center;
+}
+.home-logo .tagline {
+  font-size: 12px; color: var(--text-secondary);
+  letter-spacing: 2.5px; text-transform: uppercase;
+  text-align: center; line-height: 1.6;
+}
+
+/* Player Count Section */
+.player-section {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 10px;
+}
+.player-section label {
+  font-size: 13px; color: var(--text-secondary);
+  letter-spacing: 1px;
+}
+.player-control {
+  display: flex; align-items: center; gap: 20px;
+}
+.player-control .btn-round {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.2);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 22px; font-weight: 300; line-height: 1;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.player-control .btn-round:active {
+  background: rgba(255,255,255,0.1);
+  border-color: var(--green);
+}
+.player-control .btn-round:disabled {
+  opacity: 0.25; cursor: default;
+}
+.player-control .count-display {
+  font-size: 48px; font-weight: 700;
+  min-width: 48px; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Home Buttons */
+.home-actions {
+  display: flex; flex-direction: column;
+  gap: 12px;
+  width: 100%; max-width: 280px;
+  margin-top: 8px;
+}
+
+/* Shared Button Styles */
+.btn {
+  height: 52px; border-radius: 26px; border: none;
+  font-size: 16px; font-weight: 600; letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: var(--green); color: #000;
+}
+.btn-primary:active { filter: brightness(1.15); transform: scale(0.98); }
+
+.btn-outline {
+  background: transparent; color: var(--text-primary);
+  border: 1.5px solid rgba(255,255,255,0.25);
+}
+.btn-outline:active { background: rgba(255,255,255,0.08); }
+
+/* ================================================================
+   GAME SCREEN
+   ================================================================ */
+#game-screen {
+  padding: 20px 16px;
+  padding-bottom: calc(20px + var(--safe-bottom));
+  justify-content: space-between;
+}
+
+/* Top Bar */
+.game-topbar {
+  width: 100%; max-width: 360px;
+  display: flex; justify-content: space-between;
+  align-items: center;
+  padding: 8px 4px;
+  flex-shrink: 0;
+}
+.game-topbar .stat {
+  font-size: 13px; color: var(--text-secondary);
+  letter-spacing: 0.5px;
+}
+.game-topbar .stat strong {
+  color: var(--text-primary); font-weight: 600;
+}
+.stat-tappable {
+  cursor: pointer; padding: 4px 8px; border-radius: 8px;
+  transition: background 0.15s;
+}
+.stat-tappable:active { background: rgba(255,255,255,0.08); }
+
+.btn-pause {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.08); border: none;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  gap: 5px; transition: all 0.15s;
+}
+.btn-pause .pause-bar {
+  display: block; width: 3px; height: 12px;
+  border-radius: 1.5px;
+  background: var(--text-secondary);
+  transition: background 0.15s;
+}
+.btn-pause:active { background: rgba(255,255,255,0.18); }
+.btn-pause:active .pause-bar { background: #fff; }
+
+/* New-game text link */
+.new-game-link {
+  display: block; text-align: center; margin-top: 8px;
+  font-size: 12px; color: var(--text-muted); cursor: pointer;
+  letter-spacing: 0.5px;
+}
+.new-game-link:active { color: var(--text-secondary); }
+
+/* Card Stage (~70% screen) */
+.card-stage {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  width: 100%;
+  position: relative;
+  perspective: 1200px;
+}
+
+/* Card Wrapper (3D flip container) */
+.card-wrapper {
+  width: var(--card-w); height: var(--card-h);
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 5;
+}
+.card-wrapper.flipped { transform: rotateY(180deg); }
+
+/* Shared face styles */
+.card-face {
+  position: absolute; inset: 0;
+  border-radius: var(--card-radius);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden;
+}
+
+/* -------- Card Back -------- */
+.card-back {
+  background: var(--bg-card-back);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+  z-index: 2;
+}
+
+/* Geometric diamond pattern */
+.card-back-pattern {
+  position: absolute; inset: 20px; border-radius: 8px;
+  opacity: 0.1;
+  background:
+    linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.5) 40%, rgba(255,255,255,0.5) 42%, transparent 42%),
+    linear-gradient(-45deg, transparent 40%, rgba(255,255,255,0.5) 40%, rgba(255,255,255,0.5) 42%, transparent 42%),
+    linear-gradient(45deg, transparent 35%, rgba(29,185,84,0.6) 35%, rgba(29,185,84,0.6) 37%, transparent 37%),
+    linear-gradient(-45deg, transparent 35%, rgba(29,185,84,0.6) 35%, rgba(29,185,84,0.6) 37%, transparent 37%);
+  background-size: 24px 24px, 24px 24px, 72px 72px, 72px 72px;
+  background-position: 0 0, 0 0, 12px 12px, 12px 12px;
+}
+.card-back-border {
+  position: absolute; inset: 10px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.card-back-center {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.card-back-logo {
+  font-size: 16px; font-weight: 700;
+  letter-spacing: 1.5px; color: rgba(255,255,255,0.5);
+}
+
+/* Prompt label on card back */
+.card-prompt {
+  position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+  z-index: 3; white-space: nowrap;
+}
+.card-prompt span {
+  font-size: 15px; font-weight: 600;
+  color: #fff;
+  letter-spacing: 1.5px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  background: rgba(0,0,0,0.55);
+  padding: 10px 24px; border-radius: 20px;
+}
+
+/* -------- Card Front -------- */
+.card-front {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+  transform: rotateY(180deg);
+  padding: 40px 26px; text-align: center; gap: 18px;
+}
+
+.card-front .card-type-badge {
+  font-size: 15px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+}
+.card-front .accent-line {
+  width: 36px; height: 3px; border-radius: 2px; flex-shrink: 0;
+}
+.card-front .text-zh {
+  font-size: 22px; font-weight: 600; line-height: 1.6; color: var(--text-primary);
+  max-width: 100%; overflow-y: auto; max-height: 55%;
+  padding: 0 2px;
+}
+.card-front .text-en {
+  font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--text-secondary);
+  max-width: 260px; overflow-y: auto; max-height: 30%;
+}
+.card-front .category-tag {
+  font-size: 11px; letter-spacing: 1.5px; opacity: 0.45; text-transform: uppercase;
+  margin-top: 2px; flex-shrink: 0;
+}
+.card-front .card-type-badge { flex-shrink: 0; }
+.card-front .accent-line { flex-shrink: 0; }
+
+/* -------- Shuffle Animation -------- */
+.shuffle-container {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none; z-index: 10;
+}
+.shuffle-card {
+  position: absolute;
+  width: var(--card-w); height: var(--card-h);
+  border-radius: var(--card-radius);
+  background: var(--bg-card-back);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  opacity: 0;
+  /* Inner mini-pattern for each shuffle card */
+  background-image:
+    linear-gradient(45deg, transparent 38%, rgba(29,185,84,0.15) 38%, rgba(29,185,84,0.15) 40%, transparent 40%),
+    linear-gradient(-45deg, transparent 38%, rgba(29,185,84,0.15) 38%, rgba(29,185,84,0.15) 40%, transparent 40%);
+  background-size: 40px 40px, 40px 40px;
+}
+
+/* Bottom Bar */
+.game-bottombar {
+  width: 100%; max-width: 360px;
+  flex-shrink: 0;
+  padding-top: 8px;
+}
+
+/* ================================================================
+   MODAL SYSTEM
+   ================================================================ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 100;
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+.modal-overlay.show {
+  opacity: 1; pointer-events: auto;
+}
+
+.modal-sheet {
+  width: 100%; max-width: 500px;
+  max-height: 75vh;
+  background: var(--bg-secondary);
+  border-radius: 20px 20px 0 0;
+  overflow-y: auto;
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.modal-overlay.show .modal-sheet { transform: translateY(0); }
+
+.modal-handle {
+  width: 32px; height: 4px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 2px;
+  margin: 12px auto 16px;
+}
+
+.modal-header {
+  padding: 0 24px 16px;
+  display: flex; justify-content: space-between;
+  align-items: center;
+}
+.modal-header h2 { font-size: 20px; font-weight: 700; }
+
+.modal-close {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.1); border: none;
+  color: var(--text-primary); font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-close:active { background: rgba(255,255,255,0.2); }
+
+.modal-body { padding: 0 24px 32px; }
+
+/* -------- Rules Content -------- */
+.rules-block { margin-bottom: 20px; }
+.rules-block h3 {
+  font-size: 15px; color: var(--green); margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+.rules-block p, .rules-block li {
+  font-size: 14px; color: var(--text-secondary); line-height: 1.7;
+}
+.rules-block ul { list-style: none; padding: 0; }
+.rules-block li::before { content: "· "; color: var(--green); font-weight: bold; }
+
+/* -------- History List -------- */
+.history-list { display: flex; flex-direction: column; gap: 10px; }
+.history-empty {
+  text-align: center; color: var(--text-muted);
+  padding: 40px 0; font-size: 14px;
+}
+.history-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 12px;
+  border-left: 3px solid transparent;
+}
+.history-item .h-num {
+  font-size: 12px; color: var(--text-muted); min-width: 30px;
+}
+.history-item .h-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  background: var(--green);
+}
+.history-item .h-text {
+  flex: 1; font-size: 14px; color: var(--text-primary); line-height: 1.4;
+}
+.history-item .h-player {
+  font-size: 12px; color: var(--text-muted); white-space: nowrap;
+}
+
+/* ================================================================
+   GAME-OVER OVERLAY
+   ================================================================ */
+.gameover-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.88);
+  z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s;
+}
+.gameover-overlay.show { opacity: 1; pointer-events: auto; }
+
+.gameover-dialog {
+  text-align: center; padding: 40px 32px;
+}
+.gameover-dialog h2 {
+  font-size: 32px; color: var(--green); margin-bottom: 12px;
+  font-weight: 700;
+}
+.gameover-dialog p {
+  font-size: 15px; color: var(--text-secondary);
+  margin-bottom: 32px; line-height: 1.6;
+}
+
+/* ================================================================
+   RESPONSIVE BREAKPOINTS
+   ================================================================ */
+@media (max-width: 360px) {
+  :root { --card-w: 270px; --card-h: 380px; }
+  .home-logo h1 { font-size: 24px; }
+}
+@media (min-width: 430px) {
+  :root { --card-w: 340px; --card-h: 460px; }
+}
+@media (min-height: 800px) {
+  :root { --card-h: 440px; }
+}
+@media (min-height: 900px) {
+  :root { --card-h: 470px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== HOME SCREEN ===================== -->
+<div id="home-screen" class="screen active">
+
+  <div class="home-logo">
+    <div class="logo-icon"><span class="logo-quote">「</span></div>
+    <h1>Let's Deep Talk!</h1>
+    <p class="tagline">Deep Conversations<br>Real Connections</p>
+  </div>
+
+  <div class="player-section">
+    <label>设置参与人数</label>
+    <div class="player-control">
+      <button class="btn-round" id="btn-minus">−</button>
+      <div class="count-display" id="count-display">2</div>
+      <button class="btn-round" id="btn-plus">+</button>
+    </div>
+  </div>
+
+  <div class="home-actions">
+    <button class="btn btn-primary" id="btn-start">开始游戏</button>
+    <span class="new-game-link" id="new-game-link" style="display:none;">或 开始新游戏</span>
+    <button class="btn btn-outline" id="btn-rules">规则介绍</button>
+  </div>
+
+</div>
+
+<!-- ===================== GAME SCREEN ===================== -->
+<div id="game-screen" class="screen">
+
+  <div class="game-topbar">
+    <span class="stat stat-tappable" id="stat-players-wrap">当前人数：<strong id="stat-players">2</strong> ▾</span>
+    <span class="stat">剩余卡牌：<strong id="stat-remaining">120</strong>/120</span>
+    <button class="btn-pause" id="btn-pause">
+      <span class="pause-bar"></span>
+      <span class="pause-bar"></span>
+    </button>
+  </div>
+
+  <div class="card-stage" id="card-stage">
+
+    <!-- Shuffle animation layer -->
+    <div class="shuffle-container" id="shuffle-container"></div>
+
+    <!-- 3D Card -->
+    <div class="card-wrapper" id="card-wrapper">
+      <!-- Back face -->
+      <div class="card-face card-back">
+        <div class="card-back-pattern"></div>
+        <div class="card-back-border"></div>
+        <div class="card-back-center">
+          <div class="card-back-logo">「Let's Deep Talk</div>
+        </div>
+        <div class="card-prompt">
+          <span id="card-prompt-text">请 1 号玩家翻牌</span>
+        </div>
+      </div>
+      <!-- Front face -->
+      <div class="card-face card-front" id="card-front">
+        <div class="card-type-badge" id="card-badge"></div>
+        <div class="accent-line" id="accent-line"></div>
+        <div class="text-zh" id="text-zh"></div>
+        <div class="text-en" id="text-en"></div>
+        <div class="category-tag" id="category-tag"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="game-bottombar">
+    <button class="btn btn-outline" style="width:100%; height:44px; border-radius:22px; font-size:14px;" id="btn-history">
+      操作记录
+    </button>
+  </div>
+
+</div>
+
+<!-- ===================== RULES MODAL ===================== -->
+<div class="modal-overlay" id="modal-rules">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h2>📖 规则介绍</h2>
+      <button class="modal-close" id="btn-close-rules">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="rules-block">
+        <h3>🎯 游戏目标</h3>
+        <p>通过回答走心话题 + 随机功能牌机制，在朋友聚会中打开话匣子，更深入地了解彼此。</p>
+      </div>
+      <div class="rules-block">
+        <h3>🃏 卡牌说明</h3>
+        <ul>
+          <li><strong>话题牌（100 张）</strong>：走心的深度话题，中英双语呈现</li>
+          <li><strong>功能牌（20 张）</strong>：5 种特殊效果，增加随机趣味</li>
+        </ul>
+      </div>
+      <div class="rules-block">
+        <h3>⚡ 功能牌一览</h3>
+        <ul>
+          <li>🥂 <strong>干杯牌</strong>：所有人举杯，为此刻相聚干一杯</li>
+          <li>🔴 <strong>追问牌</strong>：获得一次追问权，可对任何问题进行深层追问</li>
+          <li>🔵 <strong>拒答牌</strong>：保护权！可拒绝回答任一问题或抵消追问权</li>
+          <li>🟣 <strong>转移牌</strong>：转移权！把问题转移给其他玩家回答</li>
+          <li>🟠 <strong>自由提问牌</strong>：自由权！向任一玩家提任何问题</li>
+        </ul>
+      </div>
+      <div class="rules-block">
+        <h3>🎮 玩法流程</h3>
+        <ul>
+          <li>设置参与人数（2-8 人）后开始游戏</li>
+          <li>卡牌随机洗混，玩家按顺序轮流翻牌</li>
+          <li>上滑或点击卡牌即可翻开</li>
+          <li>点击正面卡牌切换到下一张，轮到下一位玩家</li>
+          <li>所有牌抽完后游戏结束</li>
+        </ul>
+      </div>
+      <div class="rules-block">
+        <h3>💡 小贴士</h3>
+        <p>真诚是最好的规则。不必急于回答—先思考，再分享。尊重每个人的边界，功能牌让游戏更有趣，但不要让它变成压力。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== HISTORY MODAL ===================== -->
+<div class="modal-overlay" id="modal-history">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h2>操作记录</h2>
+      <button class="modal-close" id="btn-close-history">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="history-list" id="history-list">
+        <div class="history-empty">还没有抽过卡牌</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PLAYER COUNT MODAL ===================== -->
+<div class="modal-overlay" id="modal-players">
+  <div class="modal-sheet" style="max-height: auto;">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h2>调整人数</h2>
+      <button class="modal-close" id="btn-close-players">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;align-items:center;justify-content:center;gap:24px;padding-bottom:40px;">
+      <button class="btn-round" id="btn-players-minus" style="width:48px;height:48px;font-size:24px;">−</button>
+      <span id="modal-player-count" style="font-size:40px;font-weight:700;min-width:48px;text-align:center;">2</span>
+      <button class="btn-round" id="btn-players-plus" style="width:48px;height:48px;font-size:24px;">+</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PAUSE MODAL ===================== -->
+<div class="modal-overlay" id="modal-pause">
+  <div class="modal-sheet" style="max-height: auto;">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h2>游戏暂停</h2>
+      <button class="modal-close" id="btn-close-pause">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;padding-bottom:32px;">
+      <button class="btn btn-primary" id="btn-resume">继续游戏</button>
+      <button class="btn btn-outline" id="btn-save-quit">返回主页（存档）</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== GAME OVER OVERLAY ===================== -->
+<div class="gameover-overlay" id="gameover-overlay">
+  <div class="gameover-dialog">
+    <h2>🎉 游戏结束</h2>
+    <p>所有卡牌已经抽完<br>希望这场对话让你更了解彼此</p>
+    <button class="btn btn-outline" id="btn-gameover-history" style="width:200px; margin-bottom:12px;">查看操作记录</button>
+    <button class="btn btn-primary" id="btn-back-home" style="width:200px;">返回主页</button>
+  </div>
+</div>
+
+<!-- ===================== SCRIPTS ===================== -->
+<script>
+/* ================================================================
+   PHASE 1+2: Screen switching, modals, home screen logic
+   ================================================================ */
+
+// -------- Screen Switching --------
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+// -------- Modal Helpers --------
+function openModal(modalId) {
+  document.getElementById(modalId).classList.add('show');
+}
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.remove('show');
+}
+
+// -------- State --------
+const MIN_PLAYERS = 2;
+const MAX_PLAYERS = 8;
+
+let playerCount = 2;
+
+// -------- DOM refs --------
+const $countDisplay  = document.getElementById('count-display');
+const $btnMinus      = document.getElementById('btn-minus');
+const $btnPlus       = document.getElementById('btn-plus');
+const $statPlayers   = document.getElementById('stat-players');
+const $statRemaining = document.getElementById('stat-remaining');
+
+// -------- Player Count --------
+function updatePlayerUI() {
+  $countDisplay.textContent = playerCount;
+  $btnMinus.disabled  = playerCount <= MIN_PLAYERS;
+  $btnPlus.disabled   = playerCount >= MAX_PLAYERS;
+}
+
+$btnMinus.addEventListener('click', () => {
+  if (playerCount > MIN_PLAYERS) { playerCount--; updatePlayerUI(); }
+});
+$btnPlus.addEventListener('click', () => {
+  if (playerCount < MAX_PLAYERS) { playerCount++; updatePlayerUI(); }
+});
+
+/* ================================================================
+   PHASE 3: Card Data, Shuffle & Game State
+   ================================================================ */
+
+// -------- Deep Talk Cards (100 questions, 5 categories × 20) --------
+const deepTalkCards = [
+  // === 轻松引子 (1-20) ===
+  { zh:`你觉得人会因为哪些瞬间变得更成熟？`, en:`What moments do you think make a person more mature?`, cat:`类别一：轻松引子` },
+  { zh:`你什么时候会觉得自己真正活在当下？`, en:`When do you feel truly present in the moment?`, cat:`类别一：轻松引子` },
+  { zh:`你觉得"安全感"是什么？它来自什么？`, en:`What does "security" mean to you? Where does it come from?`, cat:`类别一：轻松引子` },
+  { zh:`你觉得"成长"是一种痛苦还是一种释然？`, en:`Is growth a kind of pain or a kind of relief to you?`, cat:`类别一：轻松引子` },
+  { zh:`你有时候会不会觉得自己和这个世界是"脱节"的？`, en:`Do you ever feel disconnected from the world around you?`, cat:`类别一：轻松引子` },
+  { zh:`你觉得哪种关系最让人舒服？`, en:`What kind of relationship makes you feel most at ease?`, cat:`类别一：轻松引子` },
+  { zh:`你害怕被别人"看透"吗？`, en:`Are you afraid of being truly seen by others?`, cat:`类别一：轻松引子` },
+  { zh:`你觉得自己的"情绪表达"能力怎么样？`, en:`How would you rate your ability to express your emotions?`, cat:`类别一：轻松引子` },
+  { zh:`你有过"说不出口但很想说"的话吗？`, en:`Have you ever had something you desperately wanted to say but couldn't?`, cat:`类别一：轻松引子` },
+  { zh:`你对"命运"怎么看？是人为的，还是注定的？`, en:`What's your take on "fate" — is it shaped by us, or is it predestined?`, cat:`类别一：轻松引子` },
+  { zh:`你最近一次感到纯粹的快乐是什么时候？`, en:`When was the last time you felt pure, uncomplicated happiness?`, cat:`类别一：轻松引子` },
+  { zh:`如果用一个词形容你现在的人生阶段，你会选什么？`, en:`If you had to describe your current life stage in one word, what would it be?`, cat:`类别一：轻松引子` },
+  { zh:`你觉得什么样的人值得你深交？`, en:`What qualities make someone worth building a deep friendship with?`, cat:`类别一：轻松引子` },
+  { zh:`你相信直觉还是理性更多一点？`, en:`Do you trust intuition or reason more?`, cat:`类别一：轻松引子` },
+  { zh:`什么事情会让你觉得"活着真好"？`, en:`What makes you feel "life is truly beautiful"?`, cat:`类别一：轻松引子` },
+  { zh:`你觉得自己内心是偏柔软还是偏坚硬？`, en:`Do you think your heart leans soft or tough?`, cat:`类别一：轻松引子` },
+  { zh:`你最容易因为什么而感到满足？`, en:`What's the easiest thing that makes you feel content?`, cat:`类别一：轻松引子` },
+  { zh:`你觉得人与人之间最难跨越的是什么？`, en:`What do you think is the hardest gap to bridge between people?`, cat:`类别一：轻松引子` },
+  { zh:`你会如何定义"善良"？`, en:`How would you define "kindness"?`, cat:`类别一：轻松引子` },
+  { zh:`如果让你给十年前自己写一句话，你会写什么？`, en:`If you could write one sentence to your 10-years-ago self, what would it be?`, cat:`类别一：轻松引子` },
+  // === 过去、记忆与遗憾 (21-40) ===
+  { zh:`你有没有想要回到的某个时间点？`, en:`Is there a moment in time you wish you could return to?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你小时候的性格和现在比，变化大吗？`, en:`How different is your childhood personality from who you are now?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你最怀念的童年时光是什么？`, en:`What childhood memory do you miss the most?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你觉得过去的自己和现在的自己，哪个更真实？`, en:`Which version of yourself feels more authentic — the past you or the present you?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你有没有哪段记忆，总是会突然想起？`, en:`Is there a memory that keeps coming back to you uninvited?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你觉得后悔是一种有意义的情绪吗？`, en:`Do you think regret is a meaningful emotion?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你有没有哪件"当时不觉得，但后来发现意义很大"的事？`, en:`Is there something you didn't think much of at the time, but later realized was deeply significant?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你曾经有过"如果当时做了不同的选择，现在会怎样"的想法吗？`, en:`Have you ever wondered how life would be different if you'd made another choice?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你会因为过去的某些事情感到愧疚吗？`, en:`Do you carry guilt from something in your past?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你觉得时间真的能治愈一切吗？`, en:`Do you believe time truly heals all wounds?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你生命中哪个阶段对你影响最大？`, en:`Which chapter of your life has shaped you the most?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`有没有一个人，你很想对他说一声"谢谢"或"对不起"？`, en:`Is there someone you've been wanting to say "thank you" or "I'm sorry" to?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你做过的最勇敢的一件事是什么？`, en:`What's the bravest thing you've ever done?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你觉得自己放过自己了吗？还是仍在为某些事自责？`, en:`Have you forgiven yourself, or are you still holding something against yourself?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`哪一个瞬间让你觉得"我长大了"？`, en:`What moment made you realize "I've grown up"?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`如果可以抹去一段记忆，你会选择抹去哪一段？`, en:`If you could erase one memory, which one would you choose?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你最遗憾的错过是什么？人、机会、还是某个瞬间？`, en:`What's your biggest regret of missing out — a person, an opportunity, or a moment?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你小时候最害怕的事情现在还害怕吗？`, en:`Are you still afraid of what scared you most as a child?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`有没有一个地方，承载了你很多回忆？`, en:`Is there a place that holds a lot of your memories?`, cat:`类别二：过去、记忆与遗憾` },
+  { zh:`你觉得人生中的痛苦对你来说意味着什么？`, en:`What does pain in life mean to you?`, cat:`类别二：过去、记忆与遗憾` },
+  // === 关系、情感与边界 (41-60) ===
+  { zh:`你觉得"亲密关系"对你来说意味着什么？`, en:`What does "intimacy" mean to you?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你更喜欢被需要，还是被理解？`, en:`Would you rather be needed or be understood?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你觉得在一段关系里，最重要的是什么？`, en:`What do you think matters most in a relationship?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你害怕依赖别人吗？`, en:`Are you afraid of depending on others?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你觉得自己的信任感是容易建立的，还是需要很长时间？`, en:`Is trust something you build easily, or does it take you a long time?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你什么时候会觉得一个人"足够懂你"？`, en:`At what point do you feel someone truly "gets you"?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你觉得自己擅长表达"喜欢"或者"在乎"吗？`, en:`Do you think you're good at expressing affection or care?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你会不会在亲密关系里突然想"逃"？`, en:`Do you ever suddenly feel the urge to run away in a close relationship?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你觉得两个人之间的距离感是必要的吗？`, en:`Do you think a sense of distance between two people is necessary?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你在关系里最害怕的是什么？`, en:`What scares you most in a relationship?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你觉得自己在朋友中扮演什么角色？倾听者？开心果？还是别的？`, en:`What role do you play in your friend group — the listener, the cheerleader, or something else?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你处理冲突的方式是什么？直面还是回避？`, en:`How do you handle conflict — head-on or by avoiding it?`, cat:`类别三：关系、情感与边界` },
+  { zh:`有没有一段关系的结束让你至今仍有困惑？`, en:`Is there a relationship that ended that still leaves you with questions?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你觉得自己懂得如何去爱一个人吗？`, en:`Do you feel you know how to love someone?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你对"友谊"和"爱情"的边界怎么看？`, en:`Where do you draw the line between friendship and romantic love?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你能接受伴侣保留隐私空间吗？到什么程度？`, en:`Are you okay with a partner keeping personal space? To what extent?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你觉得什么样的沟通方式最伤人？`, en:`What kind of communication hurts the most?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你对别人说过的最温柔的一句话是什么？`, en:`What's the most tender thing you've ever said to someone?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你觉得自己是给予型还是索取型的人？`, en:`Would you say you're more of a giver or a taker?`, cat:`类别三：关系、情感与边界` },
+  { zh:`你相信灵魂伴侣（soulmate）的存在吗？`, en:`Do you believe in the existence of a soulmate?`, cat:`类别三：关系、情感与边界` },
+  // === 孤独、自由与自我探索 (61-80) ===
+  { zh:`你觉得"孤独"和"独处"有什么区别？`, en:`What's the difference between "loneliness" and "solitude" to you?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你喜欢一个人的时候，最喜欢做什么？`, en:`When you're alone, what do you love doing most?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你觉得自由的真正定义是什么？`, en:`What's your definition of true freedom?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你觉得自己是个"容易被理解"的人吗？`, en:`Do you think you're someone who's easy to understand?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你会不会对"情绪"感到困惑？`, en:`Do you ever feel confused by your own emotions?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你觉得"真正做自己"是一种奢侈吗？`, en:`Do you think "truly being yourself" is a luxury?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你什么时候会觉得"自己和别人不一样"？`, en:`When do you feel "different from everyone else"?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你觉得成长过程中，最难接受的现实是什么？`, en:`What's the hardest reality you've had to accept as you grew up?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你有想过如果完全不考虑现实，你最想成为一个什么样的人吗？`, en:`If reality were no constraint, what kind of person would you most want to be?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你觉得人生有"真正的选择自由"吗？`, en:`Do you think we have genuine freedom of choice in life?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你享受独处吗？还是一独处就感到不安？`, en:`Do you enjoy solitude, or does being alone make you uneasy?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你觉得自己了解自己的程度是多少？1 到 10 打分。`, en:`How well do you think you know yourself? Rate it from 1 to 10.`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你有没有哪一刻觉得自己"不认识自己了"？`, en:`Have you ever had a moment where you felt like you didn't recognize yourself?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你觉得社交媒体让你更了解自己，还是更迷失？`, en:`Do you think social media helps you understand yourself better, or does it make you more lost?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你最想改掉自己身上的什么习惯或性格？`, en:`What habit or trait would you most want to change about yourself?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你会为了避免冲突而压抑自己的真实想法吗？`, en:`Do you ever suppress your real thoughts to avoid conflict?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你如何定义"成功"的人生——社会的标准还是自己的标准？`, en:`How do you define a "successful" life — by society's standards or your own?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你觉得自己人生的"方向盘"在谁手里？`, en:`Who's holding the steering wheel of your life?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你最近一次为自己做的决定是什么？`, en:`What's the most recent decision you made purely for yourself?`, cat:`类别四：孤独、自由与自我探索` },
+  { zh:`你害怕被遗忘吗？`, en:`Are you afraid of being forgotten?`, cat:`类别四：孤独、自由与自我探索` },
+  // === 未来、理想与存在意义 (81-100) ===
+  { zh:`你对未来有明确的期待，还是更喜欢顺其自然？`, en:`Do you have clear expectations for the future, or do you prefer going with the flow?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你觉得人活着的意义是什么？`, en:`What do you think is the meaning of life?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你会经常思考"如果一切都消失了，自己会留下什么"？`, en:`Do you often wonder "if everything disappeared, what would I leave behind"?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你害怕老去吗？`, en:`Are you afraid of growing old?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你觉得自己最终想要过什么样的生活？`, en:`What kind of life do you ultimately want to live?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你会不会突然有种"自己其实什么都掌控不了"的感觉？`, en:`Do you ever get the sudden feeling that you're not really in control of anything?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你觉得人的"本质"是固定的，还是可以被塑造的？`, en:`Do you think a person's essence is fixed, or can it be shaped?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你觉得世界上最浪漫的事情是什么？`, en:`What's the most romantic thing in the world to you?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你相信"一切都会有最好的安排"吗？`, en:`Do you believe that "everything happens for the best"?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你觉得如果可以重来一次，你会想要一个完全不同的人生吗？`, en:`If you could start over, would you choose a completely different life?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你理想中十年后的自己是什么样子？`, en:`What does your ideal self look like ten years from now?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`如果明天就是你生命的最后一天，你今天会怎么过？`, en:`If tomorrow were your last day, how would you spend today?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你觉得人会留下什么才是"真正活过的证据"？`, en:`What do you think a person leaves behind as proof that they truly lived?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你更害怕失败还是从未尝试？`, en:`What scares you more — failing, or never trying at all?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你希望别人在你的葬礼上怎么形容你？`, en:`How would you want people to describe you at your funeral?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你觉得科技进步让人更幸福还是更焦虑？`, en:`Do you think technology makes people happier or more anxious?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`如果能给世界留下一样东西，你希望是什么？`, en:`If you could leave one thing behind for the world, what would it be?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你觉得自己离理想的生活还有多远？`, en:`How far do you think you are from the life you want?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你觉得人生中最重要的决定是什么时候做的？`, en:`When did you make the most important decision of your life?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`此刻的你，快乐吗？`, en:`Are you happy, right now?`, cat:`类别五：未来、理想与存在意义` },
+];
+
+// -------- Function Cards (5 types × 4 each = 20) --------
+const functionCardTypes = [
+  { type:`干杯牌`, color:`#D4AF37`,
+    zh:`干杯权激活！所有人举起酒杯，为此刻的相聚干一杯！`,
+    en:`Cheers! Everyone raise your glass — here's to this moment together!` },
+  { type:`追问牌`, color:`#E53935`,
+    zh:`追问权激活！你有权对后面出现的任何一个问题进行更深层的追问。比如："为什么你这样想？""这改变了你什么？"`,
+    en:`Follow-up activated! You may dig deeper on any future question. E.g. "Why do you think that?" or "How did that change you?"` },
+  { type:`拒答牌`, color:`#42A5F5`,
+    zh:`保护权激活！你有权拒绝回答接下来抽到的任何一个问题，或抵消其他玩家的追问权，无需解释。`,
+    en:`Shield activated! You may skip any upcoming question or block another player's follow-up — no explanation needed.` },
+  { type:`转移牌`, color:`#9C27B0`,
+    zh:`转移权激活！你可以把接下来抽到的任一问题转移给任何其他玩家来回答。`,
+    en:`Transfer activated! You can redirect any upcoming question to any other player of your choice.` },
+  { type:`自由提问牌`, color:`#FF9800`,
+    zh:`你可以在接下来的任何时间问任一玩家任何你想问的问题（当然要尊重边界）。这是你了解彼此的绝佳机会。`,
+    en:`Ask any player anything at any time — within their boundaries. A perfect chance to truly know each other.` }
+];
+
+// -------- Deck Builder --------
+function buildDeck() {
+  const deck = [];
+  // 100 topic cards
+  deepTalkCards.forEach(c => deck.push({ ...c, kind: "topic" }));
+  // 20 function cards (5 types × 4)
+  functionCardTypes.forEach(ft => {
+    for (let i = 0; i < 4; i++) deck.push({ ...ft, kind: "function" });
+  });
+  return deck;
+}
+
+// -------- Fisher-Yates Shuffle --------
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// -------- Game State --------
+let deck         = [];       // shuffled card array
+let currentIndex = 0;       // next card to draw
+let currentPlayer = 1;      // whose turn
+let history      = [];      // { card, player, index }
+
+// -------- Card DOM refs --------
+const $cardWrapper   = document.getElementById('card-wrapper');
+const $cardFront     = document.getElementById('card-front');
+const $cardBadge     = document.getElementById('card-badge');
+const $accentLine    = document.getElementById('accent-line');
+const $textZh        = document.getElementById('text-zh');
+const $textEn        = document.getElementById('text-en');
+const $categoryTag   = document.getElementById('category-tag');
+const $cardPrompt    = document.getElementById('card-prompt-text');
+
+// -------- Card Flip --------
+function flipCard() {
+  if ($cardWrapper.classList.contains('flipped')) return;
+  if (currentIndex >= deck.length) return;
+
+  const card = deck[currentIndex];
+
+  // Populate front face
+  $textZh.textContent = card.zh;
+  $textEn.textContent = card.en;
+
+  if (card.kind === 'function') {
+    $cardBadge.textContent = card.type;
+    $cardBadge.style.color = card.color;
+    $accentLine.style.background = card.color;
+    $accentLine.style.display = 'block';
+    $categoryTag.textContent = '';
+    $cardFront.style.background = `linear-gradient(180deg, ${card.color}18 0%, var(--bg-card) 30%)`;
+    $cardFront.style.borderColor = `${card.color}40`;
+  } else {
+    $cardBadge.textContent = 'Deep Talk';
+    $cardBadge.style.color = 'var(--green)';
+    $accentLine.style.background = 'var(--green)';
+    $accentLine.style.display = 'block';
+    $categoryTag.textContent = '';
+    $cardFront.style.background = 'var(--bg-card)';
+    $cardFront.style.borderColor = 'rgba(255,255,255,0.08)';
+  }
+
+  // Flip
+  $cardWrapper.classList.add('flipped');
+
+  // Record
+  history.push({ card, player: currentPlayer, index: currentIndex });
+  currentIndex++;
+  $statRemaining.textContent = deck.length - currentIndex;
+}
+
+// -------- Next Card --------
+function nextCard() {
+  if (!$cardWrapper.classList.contains('flipped')) return;
+
+  if (currentIndex >= deck.length) {
+    document.getElementById('gameover-overlay').classList.add('show');
+    return;
+  }
+
+  // Advance player
+  currentPlayer = (currentPlayer % playerCount) + 1;
+  $cardPrompt.textContent = `请 ${currentPlayer} 号玩家翻牌`;
+
+  // Reset card
+  $cardWrapper.classList.remove('flipped');
+  $cardFront.style.background = 'var(--bg-card)';
+  $cardFront.style.borderColor = 'rgba(255,255,255,0.08)';
+
+}
+
+// -------- Save / Load --------
+const SAVE_KEY = 'deep-talk-save';
+
+function saveGame() {
+  const save = { deck, currentIndex, currentPlayer, history, playerCount };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+}
+
+function loadGame() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch(e) { return null; }
+}
+
+function clearSave() {
+  localStorage.removeItem(SAVE_KEY);
+}
+
+function hasSave() {
+  return !!localStorage.getItem(SAVE_KEY);
+}
+
+// -------- Start / Continue Game --------
+function startGame(skipShuffle = false) {
+  clearSave(); // new game = no save
+  deck          = shuffle(buildDeck());
+  currentIndex  = 0;
+  currentPlayer = 1;
+  history       = [];
+  goToGame(skipShuffle);
+}
+
+function continueGame() {
+  const save = loadGame();
+  if (!save) { startGame(); return; }
+  deck          = save.deck;
+  currentIndex  = save.currentIndex;
+  currentPlayer = save.currentPlayer;
+  history       = save.history;
+  playerCount   = save.playerCount;
+  updatePlayerUI();
+  goToGame(true); // skip shuffle on resume
+}
+
+function goToGame(skipShuffle) {
+  $cardWrapper.classList.remove('flipped');
+  $cardPrompt.textContent = `请 ${currentPlayer} 号玩家翻牌`;
+  $cardFront.style.background = 'var(--bg-card)';
+  $cardFront.style.borderColor = 'rgba(255,255,255,0.08)';
+  isFlipping = false;
+
+  $statPlayers.textContent   = playerCount;
+  $statRemaining.textContent = deck.length - currentIndex;
+  document.getElementById('gameover-overlay').classList.remove('show');
+
+  showScreen('game-screen');
+
+  if (skipShuffle) {
+    // Show card immediately without animation
+    $cardWrapper.style.opacity = '1';
+    $cardWrapper.style.transform = '';
+    document.getElementById('shuffle-container').innerHTML = '';
+  } else {
+    runShuffleAnimation();
+  }
+}
+
+// -------- Back to Home (with save) --------
+function backToHome() {
+  document.getElementById('gameover-overlay').classList.remove('show');
+  clearSave(); // game finished = clear save
+  showScreen('home-screen');
+  updateHomeButton();
+}
+
+function saveAndQuit() {
+  saveGame();
+  closeModal('modal-pause');
+  showScreen('home-screen');
+  updateHomeButton();
+}
+
+function updateHomeButton() {
+  const $btnStart = document.getElementById('btn-start');
+  const $newGame  = document.getElementById('new-game-link');
+  if (hasSave()) {
+    $btnStart.textContent = '继续游戏';
+    $newGame.style.display = 'block';
+  } else {
+    $btnStart.textContent = '开始游戏';
+    $newGame.style.display = 'none';
+  }
+}
+
+// -------- Player Count Popup --------
+function showPlayerPopup() {
+  document.getElementById('modal-player-count').textContent = playerCount;
+  document.getElementById('btn-players-minus').disabled = playerCount <= MIN_PLAYERS;
+  document.getElementById('btn-players-plus').disabled  = playerCount >= MAX_PLAYERS;
+  openModal('modal-players');
+}
+
+document.getElementById('btn-players-minus').addEventListener('click', () => {
+  if (playerCount > MIN_PLAYERS) {
+    playerCount--;
+    document.getElementById('modal-player-count').textContent = playerCount;
+    document.getElementById('btn-players-minus').disabled = playerCount <= MIN_PLAYERS;
+    document.getElementById('btn-players-plus').disabled  = playerCount >= MAX_PLAYERS;
+    // Fix current player if out of range
+    if (currentPlayer > playerCount) currentPlayer = playerCount;
+    $statPlayers.textContent = playerCount;
+    $cardPrompt.textContent = `请 ${currentPlayer} 号玩家翻牌`;
+    updatePlayerUI();
+  }
+});
+
+document.getElementById('btn-players-plus').addEventListener('click', () => {
+  if (playerCount < MAX_PLAYERS) {
+    playerCount++;
+    document.getElementById('modal-player-count').textContent = playerCount;
+    document.getElementById('btn-players-minus').disabled = playerCount <= MIN_PLAYERS;
+    document.getElementById('btn-players-plus').disabled  = playerCount >= MAX_PLAYERS;
+    $statPlayers.textContent = playerCount;
+    updatePlayerUI();
+  }
+});
+
+document.getElementById('btn-close-players').addEventListener('click', () => {
+  closeModal('modal-players');
+});
+
+// -------- Pause Modal --------
+document.getElementById('btn-pause').addEventListener('click', () => {
+  openModal('modal-pause');
+});
+
+document.getElementById('btn-resume').addEventListener('click', () => {
+  closeModal('modal-pause');
+});
+
+document.getElementById('btn-close-pause').addEventListener('click', () => {
+  closeModal('modal-pause');
+});
+
+document.getElementById('btn-save-quit').addEventListener('click', saveAndQuit);
+
+// -------- Shuffle Animation (Tarot-inspired) --------
+function runShuffleAnimation() {
+  const $container = document.getElementById('shuffle-container');
+  $container.innerHTML = '';
+  $cardWrapper.style.opacity = '0';
+
+  const CARD_COUNT = 10;
+  const fragments = [];
+
+  for (let i = 0; i < CARD_COUNT; i++) {
+    const el = document.createElement('div');
+    el.className = 'shuffle-card';
+    $container.appendChild(el);
+    fragments.push(el);
+  }
+
+  // Each card flies in from an edge, fans out, then converges
+  fragments.forEach((card, i) => {
+    // Random start position (from screen edges)
+    const side = i % 4; // 0:top 1:right 2:bottom 3:left
+    let sx, sy;
+    const dist = 250 + Math.random() * 150;
+    switch (side) {
+      case 0: sx = (Math.random() - 0.5) * 200; sy = -dist; break;
+      case 1: sx = dist; sy = (Math.random() - 0.5) * 200; break;
+      case 2: sx = (Math.random() - 0.5) * 200; sy = dist; break;
+      case 3: sx = -dist; sy = (Math.random() - 0.5) * 200; break;
+    }
+
+    // Fan spread position (arc layout)
+    const angle = (i / (CARD_COUNT - 1) - 0.5) * Math.PI * 0.8;
+    const radius = 140 + Math.random() * 60;
+    const fx = Math.sin(angle) * radius;
+    const fy = -Math.cos(angle) * radius - 30;
+    const fRotate = angle * (180 / Math.PI) * 0.6 + (Math.random() - 0.5) * 30;
+
+    const keyframes = [
+      // 0: Fly in from edge
+      { opacity: 0, transform: `translate(${sx}px, ${sy}px) rotate(${fRotate * 0.5}deg) scale(0.7)`, offset: 0 },
+      // 0.35: Reach fan position
+      { opacity: 0.85, transform: `translate(${fx}px, ${fy}px) rotate(${fRotate}deg) scale(0.92)`, offset: 0.35 },
+      // 0.6: Shuffle jitter — slight random offset
+      { opacity: 0.9, transform: `translate(${fx + (Math.random()-0.5)*40}px, ${fy + (Math.random()-0.5)*30}px) rotate(${fRotate + (Math.random()-0.5)*20}deg) scale(0.92)`, offset: 0.6 },
+      // 0.8: Converge to center
+      { opacity: 0.6, transform: `translate(0, 0) rotate(0deg) scale(0.95)`, offset: 0.8 },
+      // 1: Gone
+      { opacity: 0, transform: `translate(0, 0) rotate(0deg) scale(1)`, offset: 1 }
+    ];
+
+    card.animate(keyframes, {
+      duration: 2000 + i * 30,
+      easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+      fill: 'forwards'
+    });
+  });
+
+  // Reveal real card after shuffle
+  setTimeout(() => {
+    $container.innerHTML = '';
+    $cardWrapper.style.transition = 'opacity 0.35s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    $cardWrapper.style.transform = 'scale(0.82)';
+    $cardWrapper.style.opacity = '1';
+    requestAnimationFrame(() => {
+      $cardWrapper.style.transform = 'scale(1)';
+    });
+
+    // Reset inline transform so flip still works
+    setTimeout(() => {
+      $cardWrapper.style.transform = '';
+    }, 500);
+  }, 1700);
+}
+
+// -------- Back to Home --------
+function backToHome() {
+  document.getElementById('gameover-overlay').classList.remove('show');
+  showScreen('home-screen');
+}
+
+// -------- Wire Up Buttons --------
+document.getElementById('btn-start').addEventListener('click', () => {
+  if (hasSave()) {
+    continueGame();
+  } else {
+    startGame();
+  }
+});
+
+document.getElementById('new-game-link').addEventListener('click', () => {
+  clearSave();
+  updateHomeButton();
+  startGame();
+});
+
+document.getElementById('stat-players-wrap').addEventListener('click', showPlayerPopup);
+
+document.getElementById('btn-rules').addEventListener('click', () => {
+  openModal('modal-rules');
+});
+document.getElementById('btn-close-rules').addEventListener('click', () => {
+  closeModal('modal-rules');
+});
+
+document.getElementById('btn-history').addEventListener('click', showHistory);
+document.getElementById('btn-close-history').addEventListener('click', () => {
+  closeModal('modal-history');
+});
+document.getElementById('btn-gameover-history').addEventListener('click', () => {
+  document.getElementById('gameover-overlay').classList.remove('show');
+  showHistory();
+});
+
+document.getElementById('btn-back-home').addEventListener('click', backToHome);
+
+// Click outside modal / game-over to close
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('show');
+  });
+});
+document.getElementById('gameover-overlay').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('show');
+});
+
+// -------- History --------
+const $historyList = document.getElementById('history-list');
+
+function renderHistory() {
+  if (history.length === 0) {
+    $historyList.innerHTML = '<div class="history-empty">还没有抽过卡牌</div>';
+    return;
+  }
+  $historyList.innerHTML = [...history].reverse().map((h, i) => {
+    const card = h.card;
+    const isFunc = card.kind === 'function';
+    const dotColor = isFunc ? card.color : 'var(--green)';
+    const prefix = isFunc ? `【${card.type}】` : '';
+    return `
+      <div class="history-item" style="${isFunc ? 'border-left-color:' + card.color : ''}">
+        <div class="h-num">#${history.length - i}</div>
+        <div class="h-dot" style="background:${dotColor}"></div>
+        <div class="h-text">${prefix}${card.zh}</div>
+        <div class="h-player">${h.player}号玩家</div>
+      </div>`;
+  }).join('');
+}
+
+function showHistory() {
+  renderHistory();
+  openModal('modal-history');
+}
+
+// -------- Card Interaction (Click + Swipe) --------
+let isFlipping = false;   // lock during flip animation
+
+$cardWrapper.addEventListener('click', () => {
+  if (isFlipping) return;
+  if ($cardWrapper.style.opacity === '0') return; // shuffle in progress
+
+  if (!$cardWrapper.classList.contains('flipped')) {
+    isFlipping = true;
+    flipCard();
+    setTimeout(() => { isFlipping = false; }, 650); // slightly longer than CSS transition
+  } else {
+    nextCard();
+  }
+});
+
+// Swipe-up to flip card
+let touchStartY = 0;
+let touchStartX = 0;
+
+$cardWrapper.addEventListener('touchstart', (e) => {
+  touchStartY = e.touches[0].clientY;
+  touchStartX = e.touches[0].clientX;
+}, { passive: true });
+
+$cardWrapper.addEventListener('touchend', (e) => {
+  if (isFlipping) return;
+  if ($cardWrapper.style.opacity === '0') return;
+
+  const dy = touchStartY - e.changedTouches[0].clientY;
+  const dx = Math.abs(touchStartX - e.changedTouches[0].clientX);
+
+  // Swipe up: vertical movement > 40px and > 1.5× horizontal drift
+  if (dy > 40 && dy > dx * 1.5) {
+    if (!$cardWrapper.classList.contains('flipped')) {
+      isFlipping = true;
+      flipCard();
+        setTimeout(() => { isFlipping = false; }, 650);
+    }
+  }
+});
+
+// -------- Init --------
+updatePlayerUI();
+updateHomeButton();
+console.log('🃏 Let\'s Deep Talk! — v3 ready.');
+console.log('✅ v3: no category | dynamic players | pause/save/continue | tagline 2 lines');
+</script>
+
+</body>
+</html>
