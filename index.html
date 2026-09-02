@@ -524,7 +524,7 @@ html, body {
 
   <div class="game-topbar">
     <span class="stat stat-tappable" id="stat-players-wrap">当前人数：<strong id="stat-players">2</strong> ▾</span>
-    <span class="stat">剩余卡牌：<strong id="stat-remaining">120</strong>/120</span>
+    <span class="stat">剩余卡牌：<strong id="stat-remaining">0</strong>/<span id="stat-total">0</span></span>
     <button class="btn-pause" id="btn-pause">
       <span class="pause-bar"></span>
       <span class="pause-bar"></span>
@@ -585,18 +585,16 @@ html, body {
       <div class="rules-block">
         <h3>🃏 卡牌说明</h3>
         <ul>
-          <li><strong>话题牌（100 张）</strong>：走心的深度话题，中英双语呈现</li>
-          <li><strong>功能牌（20 张）</strong>：5 种特殊效果，增加随机趣味</li>
+          <li><strong>话题牌（<span id="rules-topic-count"></span> 张）</strong>：走心的深度话题，中英双语呈现</li>
+          <li><strong>功能牌（<span id="rules-function-count"></span> 张）</strong>：随机触发互动，让对话更有趣</li>
         </ul>
       </div>
       <div class="rules-block">
         <h3>⚡ 功能牌一览</h3>
         <ul>
-          <li>🥂 <strong>干杯牌</strong>：所有人举杯，为此刻相聚干一杯</li>
-          <li>🔴 <strong>追问牌</strong>：获得一次追问权，可对任何问题进行深层追问</li>
-          <li>🔵 <strong>拒答牌</strong>：保护权！可拒绝回答任一问题或抵消追问权</li>
-          <li>🟣 <strong>转移牌</strong>：转移权！把问题转移给其他玩家回答</li>
-          <li>🟠 <strong>自由提问牌</strong>：自由权！向任一玩家提任何问题</li>
+          <li>🥂 <strong>干杯牌（<span data-function-count="干杯牌"></span> 张）</strong>：所有人举杯，为此刻相聚干一杯</li>
+          <li>🟠 <strong>自由提问牌（<span data-function-count="自由提问牌"></span> 张）</strong>：这一题由你来出！</li>
+          <li>🎲 <strong>游戏牌（<span data-function-count="游戏牌"></span> 张）</strong>：发起一局游戏，输的人要喝酒哟！</li>
         </ul>
       </div>
       <div class="rules-block">
@@ -706,6 +704,7 @@ const $btnMinus      = document.getElementById('btn-minus');
 const $btnPlus       = document.getElementById('btn-plus');
 const $statPlayers   = document.getElementById('stat-players');
 const $statRemaining = document.getElementById('stat-remaining');
+const $statTotal     = document.getElementById('stat-total');
 
 // -------- Player Count --------
 function updatePlayerUI() {
@@ -725,142 +724,84 @@ $btnPlus.addEventListener('click', () => {
    PHASE 3: Card Data, Shuffle & Game State
    ================================================================ */
 
-// -------- Deep Talk Cards (100 questions, 5 categories × 20) --------
+// -------- Deep Talk Cards --------
 const deepTalkCards = [
-  // === 轻松引子 (1-20) ===
-  { zh:`你觉得人会因为哪些瞬间变得更成熟？`, en:`What moments do you think make a person more mature?`, cat:`类别一：轻松引子` },
-  { zh:`你什么时候会觉得自己真正活在当下？`, en:`When do you feel truly present in the moment?`, cat:`类别一：轻松引子` },
-  { zh:`你觉得"安全感"是什么？它来自什么？`, en:`What does "security" mean to you? Where does it come from?`, cat:`类别一：轻松引子` },
-  { zh:`你觉得"成长"是一种痛苦还是一种释然？`, en:`Is growth a kind of pain or a kind of relief to you?`, cat:`类别一：轻松引子` },
-  { zh:`你有时候会不会觉得自己和这个世界是"脱节"的？`, en:`Do you ever feel disconnected from the world around you?`, cat:`类别一：轻松引子` },
-  { zh:`你觉得哪种关系最让人舒服？`, en:`What kind of relationship makes you feel most at ease?`, cat:`类别一：轻松引子` },
-  { zh:`你害怕被别人"看透"吗？`, en:`Are you afraid of being truly seen by others?`, cat:`类别一：轻松引子` },
-  { zh:`你觉得自己的"情绪表达"能力怎么样？`, en:`How would you rate your ability to express your emotions?`, cat:`类别一：轻松引子` },
-  { zh:`你有过"说不出口但很想说"的话吗？`, en:`Have you ever had something you desperately wanted to say but couldn't?`, cat:`类别一：轻松引子` },
-  { zh:`你对"命运"怎么看？是人为的，还是注定的？`, en:`What's your take on "fate" — is it shaped by us, or is it predestined?`, cat:`类别一：轻松引子` },
-  { zh:`你最近一次感到纯粹的快乐是什么时候？`, en:`When was the last time you felt pure, uncomplicated happiness?`, cat:`类别一：轻松引子` },
-  { zh:`如果用一个词形容你现在的人生阶段，你会选什么？`, en:`If you had to describe your current life stage in one word, what would it be?`, cat:`类别一：轻松引子` },
-  { zh:`你觉得什么样的人值得你深交？`, en:`What qualities make someone worth building a deep friendship with?`, cat:`类别一：轻松引子` },
-  { zh:`你相信直觉还是理性更多一点？`, en:`Do you trust intuition or reason more?`, cat:`类别一：轻松引子` },
-  { zh:`什么事情会让你觉得"活着真好"？`, en:`What makes you feel "life is truly beautiful"?`, cat:`类别一：轻松引子` },
-  { zh:`你觉得自己内心是偏柔软还是偏坚硬？`, en:`Do you think your heart leans soft or tough?`, cat:`类别一：轻松引子` },
-  { zh:`你最容易因为什么而感到满足？`, en:`What's the easiest thing that makes you feel content?`, cat:`类别一：轻松引子` },
-  { zh:`你觉得人与人之间最难跨越的是什么？`, en:`What do you think is the hardest gap to bridge between people?`, cat:`类别一：轻松引子` },
-  { zh:`你会如何定义"善良"？`, en:`How would you define "kindness"?`, cat:`类别一：轻松引子` },
-  { zh:`如果让你给十年前自己写一句话，你会写什么？`, en:`If you could write one sentence to your 10-years-ago self, what would it be?`, cat:`类别一：轻松引子` },
-  // === 过去、记忆与遗憾 (21-40) ===
-  { zh:`你有没有想要回到的某个时间点？`, en:`Is there a moment in time you wish you could return to?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你小时候的性格和现在比，变化大吗？`, en:`How different is your childhood personality from who you are now?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你最怀念的童年时光是什么？`, en:`What childhood memory do you miss the most?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你觉得过去的自己和现在的自己，哪个更真实？`, en:`Which version of yourself feels more authentic — the past you or the present you?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你有没有哪段记忆，总是会突然想起？`, en:`Is there a memory that keeps coming back to you uninvited?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你觉得后悔是一种有意义的情绪吗？`, en:`Do you think regret is a meaningful emotion?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你有没有哪件"当时不觉得，但后来发现意义很大"的事？`, en:`Is there something you didn't think much of at the time, but later realized was deeply significant?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你曾经有过"如果当时做了不同的选择，现在会怎样"的想法吗？`, en:`Have you ever wondered how life would be different if you'd made another choice?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你会因为过去的某些事情感到愧疚吗？`, en:`Do you carry guilt from something in your past?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你觉得时间真的能治愈一切吗？`, en:`Do you believe time truly heals all wounds?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你生命中哪个阶段对你影响最大？`, en:`Which chapter of your life has shaped you the most?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`有没有一个人，你很想对他说一声"谢谢"或"对不起"？`, en:`Is there someone you've been wanting to say "thank you" or "I'm sorry" to?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你做过的最勇敢的一件事是什么？`, en:`What's the bravest thing you've ever done?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你觉得自己放过自己了吗？还是仍在为某些事自责？`, en:`Have you forgiven yourself, or are you still holding something against yourself?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`哪一个瞬间让你觉得"我长大了"？`, en:`What moment made you realize "I've grown up"?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`如果可以抹去一段记忆，你会选择抹去哪一段？`, en:`If you could erase one memory, which one would you choose?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你最遗憾的错过是什么？人、机会、还是某个瞬间？`, en:`What's your biggest regret of missing out — a person, an opportunity, or a moment?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你小时候最害怕的事情现在还害怕吗？`, en:`Are you still afraid of what scared you most as a child?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`有没有一个地方，承载了你很多回忆？`, en:`Is there a place that holds a lot of your memories?`, cat:`类别二：过去、记忆与遗憾` },
-  { zh:`你觉得人生中的痛苦对你来说意味着什么？`, en:`What does pain in life mean to you?`, cat:`类别二：过去、记忆与遗憾` },
-  // === 关系、情感与边界 (41-60) ===
-  { zh:`你觉得"亲密关系"对你来说意味着什么？`, en:`What does "intimacy" mean to you?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你更喜欢被需要，还是被理解？`, en:`Would you rather be needed or be understood?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你觉得在一段关系里，最重要的是什么？`, en:`What do you think matters most in a relationship?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你害怕依赖别人吗？`, en:`Are you afraid of depending on others?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你觉得自己的信任感是容易建立的，还是需要很长时间？`, en:`Is trust something you build easily, or does it take you a long time?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你什么时候会觉得一个人"足够懂你"？`, en:`At what point do you feel someone truly "gets you"?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你觉得自己擅长表达"喜欢"或者"在乎"吗？`, en:`Do you think you're good at expressing affection or care?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你会不会在亲密关系里突然想"逃"？`, en:`Do you ever suddenly feel the urge to run away in a close relationship?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你觉得两个人之间的距离感是必要的吗？`, en:`Do you think a sense of distance between two people is necessary?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你在关系里最害怕的是什么？`, en:`What scares you most in a relationship?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你觉得自己在朋友中扮演什么角色？倾听者？开心果？还是别的？`, en:`What role do you play in your friend group — the listener, the cheerleader, or something else?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你处理冲突的方式是什么？直面还是回避？`, en:`How do you handle conflict — head-on or by avoiding it?`, cat:`类别三：关系、情感与边界` },
-  { zh:`有没有一段关系的结束让你至今仍有困惑？`, en:`Is there a relationship that ended that still leaves you with questions?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你觉得自己懂得如何去爱一个人吗？`, en:`Do you feel you know how to love someone?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你对"友谊"和"爱情"的边界怎么看？`, en:`Where do you draw the line between friendship and romantic love?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你能接受伴侣保留隐私空间吗？到什么程度？`, en:`Are you okay with a partner keeping personal space? To what extent?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你觉得什么样的沟通方式最伤人？`, en:`What kind of communication hurts the most?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你对别人说过的最温柔的一句话是什么？`, en:`What's the most tender thing you've ever said to someone?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你觉得自己是给予型还是索取型的人？`, en:`Would you say you're more of a giver or a taker?`, cat:`类别三：关系、情感与边界` },
-  { zh:`你相信灵魂伴侣（soulmate）的存在吗？`, en:`Do you believe in the existence of a soulmate?`, cat:`类别三：关系、情感与边界` },
-  // === 孤独、自由与自我探索 (61-80) ===
-  { zh:`你觉得"孤独"和"独处"有什么区别？`, en:`What's the difference between "loneliness" and "solitude" to you?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你喜欢一个人的时候，最喜欢做什么？`, en:`When you're alone, what do you love doing most?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你觉得自由的真正定义是什么？`, en:`What's your definition of true freedom?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你觉得自己是个"容易被理解"的人吗？`, en:`Do you think you're someone who's easy to understand?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你会不会对"情绪"感到困惑？`, en:`Do you ever feel confused by your own emotions?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你觉得"真正做自己"是一种奢侈吗？`, en:`Do you think "truly being yourself" is a luxury?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你什么时候会觉得"自己和别人不一样"？`, en:`When do you feel "different from everyone else"?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你觉得成长过程中，最难接受的现实是什么？`, en:`What's the hardest reality you've had to accept as you grew up?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你有想过如果完全不考虑现实，你最想成为一个什么样的人吗？`, en:`If reality were no constraint, what kind of person would you most want to be?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你觉得人生有"真正的选择自由"吗？`, en:`Do you think we have genuine freedom of choice in life?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你享受独处吗？还是一独处就感到不安？`, en:`Do you enjoy solitude, or does being alone make you uneasy?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你觉得自己了解自己的程度是多少？1 到 10 打分。`, en:`How well do you think you know yourself? Rate it from 1 to 10.`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你有没有哪一刻觉得自己"不认识自己了"？`, en:`Have you ever had a moment where you felt like you didn't recognize yourself?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你觉得社交媒体让你更了解自己，还是更迷失？`, en:`Do you think social media helps you understand yourself better, or does it make you more lost?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你最想改掉自己身上的什么习惯或性格？`, en:`What habit or trait would you most want to change about yourself?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你会为了避免冲突而压抑自己的真实想法吗？`, en:`Do you ever suppress your real thoughts to avoid conflict?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你如何定义"成功"的人生——社会的标准还是自己的标准？`, en:`How do you define a "successful" life — by society's standards or your own?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你觉得自己人生的"方向盘"在谁手里？`, en:`Who's holding the steering wheel of your life?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你最近一次为自己做的决定是什么？`, en:`What's the most recent decision you made purely for yourself?`, cat:`类别四：孤独、自由与自我探索` },
-  { zh:`你害怕被遗忘吗？`, en:`Are you afraid of being forgotten?`, cat:`类别四：孤独、自由与自我探索` },
-  // === 未来、理想与存在意义 (81-100) ===
-  { zh:`你对未来有明确的期待，还是更喜欢顺其自然？`, en:`Do you have clear expectations for the future, or do you prefer going with the flow?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你觉得人活着的意义是什么？`, en:`What do you think is the meaning of life?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你会经常思考"如果一切都消失了，自己会留下什么"？`, en:`Do you often wonder "if everything disappeared, what would I leave behind"?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你害怕老去吗？`, en:`Are you afraid of growing old?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你觉得自己最终想要过什么样的生活？`, en:`What kind of life do you ultimately want to live?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你会不会突然有种"自己其实什么都掌控不了"的感觉？`, en:`Do you ever get the sudden feeling that you're not really in control of anything?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你觉得人的"本质"是固定的，还是可以被塑造的？`, en:`Do you think a person's essence is fixed, or can it be shaped?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你觉得世界上最浪漫的事情是什么？`, en:`What's the most romantic thing in the world to you?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你相信"一切都会有最好的安排"吗？`, en:`Do you believe that "everything happens for the best"?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你觉得如果可以重来一次，你会想要一个完全不同的人生吗？`, en:`If you could start over, would you choose a completely different life?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你理想中十年后的自己是什么样子？`, en:`What does your ideal self look like ten years from now?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`如果明天就是你生命的最后一天，你今天会怎么过？`, en:`If tomorrow were your last day, how would you spend today?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你觉得人会留下什么才是"真正活过的证据"？`, en:`What do you think a person leaves behind as proof that they truly lived?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你更害怕失败还是从未尝试？`, en:`What scares you more — failing, or never trying at all?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你希望别人在你的葬礼上怎么形容你？`, en:`How would you want people to describe you at your funeral?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你觉得科技进步让人更幸福还是更焦虑？`, en:`Do you think technology makes people happier or more anxious?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`如果能给世界留下一样东西，你希望是什么？`, en:`If you could leave one thing behind for the world, what would it be?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你觉得自己离理想的生活还有多远？`, en:`How far do you think you are from the life you want?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`你觉得人生中最重要的决定是什么时候做的？`, en:`When did you make the most important decision of your life?`, cat:`类别五：未来、理想与存在意义` },
-  { zh:`此刻的你，快乐吗？`, en:`Are you happy, right now?`, cat:`类别五：未来、理想与存在意义` },
+  { zh:`你觉得时间能治愈一切吗？`, en:`Do you think time can heal everything?`, cat:`时间、命运与人生` },
+  { zh:`你相信灵魂伴侣的存在吗？`, en:`Do you believe in soulmates?`, cat:`爱情、亲密与选择` },
+  { zh:`分享一件你觉得很浪漫的事情。`, en:`Share something you find romantic.`, cat:`爱情、亲密与选择` },
+  { zh:`你接受友谊的“自然消亡”吗？`, en:`Are you comfortable letting a friendship come to a natural end?`, cat:`友情、理解与边界` },
+  { zh:`在友情中，你的哪些原则是不会妥协的？`, en:`What principles in a friendship are non-negotiable for you?`, cat:`友情、理解与边界` },
+  { zh:`你如何消化朋友或家人带来的无心伤害？`, en:`How do you process unintentional hurt caused by friends or family?`, cat:`友情、理解与边界` },
+  { zh:`你对我的第一印象是什么？`, en:`What was your first impression of me?`, cat:`友情、理解与边界` },
+  { zh:`请用三个词描述你心目中的我。`, en:`What three words best describe how you see me?`, cat:`友情、理解与边界` },
+  { zh:`你觉得人们经常会误解你的哪一点？`, en:`What do people often misunderstand about you?`, cat:`友情、理解与边界` },
+  { zh:`你如何平衡生活中的感性与理性？`, en:`How do you balance emotion and reason in your life?`, cat:`自我、情绪与成长` },
+  { zh:`对你来说，说“我爱你”“对不起”和“我需要帮助”，哪一个更难？`, en:`Which is hardest for you to say: “I love you,” “I’m sorry,” or “I need help”?`, cat:`爱情、亲密与选择` },
+  { zh:`你正在进行的“静默革命”是什么？`, en:`What quiet revolution are you going through right now?`, cat:`自我、情绪与成长` },
+  { zh:`你认为维持一段良好友谊的要素是什么？`, en:`What does it take to maintain a healthy friendship?`, cat:`友情、理解与边界` },
+  { zh:`你是否有过“命中注定”的感觉？`, en:`Have you ever felt that something was meant to be?`, cat:`时间、命运与人生` },
+  { zh:`你未来最想实现的三个目标是什么？`, en:`What are the three goals you most want to achieve in the future?`, cat:`时间、命运与人生` },
+  { zh:`你支持或反对什么社会现象？为什么？`, en:`What social trend or issue do you support or oppose, and why?`, cat:`时间、命运与人生` },
+  { zh:`你如何看待亲密关系中的“承诺”？`, en:`What does commitment mean to you in a close relationship?`, cat:`爱情、亲密与选择` },
+  { zh:`什么时候的你，像真正的自己？`, en:`When do you feel like your true self?`, cat:`自我、情绪与成长` },
+  { zh:`有没有一个地方，让你觉得自己的一部分留在了那里？`, en:`Is there a place where you feel you left a part of yourself behind?`, cat:`时间、命运与人生` },
+  { zh:`小时候的你，会为现在的哪一点感到骄傲？`, en:`What about who you are today would make your younger self proud?`, cat:`自我、情绪与成长` },
+  { zh:`你的自我价值感主要来自哪里？`, en:`Where does your sense of self-worth come from?`, cat:`自我、情绪与成长` },
+  { zh:`你理想中的一个普通工作日是什么样的？`, en:`What would your ideal ordinary workday look like?`, cat:`时间、命运与人生` },
+  { zh:`最近发生过什么虽然很小、但让你感觉不错的事情？`, en:`What small thing happened recently that made you feel good?`, cat:`时间、命运与人生` },
+  { zh:`你觉得自己状态很差时，通常用什么方式来恢复？`, en:`When you're in a bad place, what usually helps you recover?`, cat:`自我、情绪与成长` },
+  { zh:`保留隐私会妨碍亲密，还是保护了亲密？`, en:`Does privacy get in the way of intimacy, or does it protect it?`, cat:`友情、理解与边界` },
+  { zh:`争执是否是亲密关系中必要的一部分？`, en:`Is conflict a necessary part of a close relationship?`, cat:`友情、理解与边界` },
+  { zh:`没有经历过爱情，能否拥有完整而有意义的人生？`, en:`Can someone who has never experienced romantic love still live a complete and meaningful life?`, cat:`时间、命运与人生` },
+  { zh:`爱是一种感受，还是一种需要不断做出的选择？`, en:`Is love a feeling, or a choice you keep making?`, cat:`爱情、亲密与选择` },
+  { zh:`一段关系结束以后，曾经存在的爱还具有意义吗？`, en:`When a relationship ends, does the love that once existed still matter?`, cat:`爱情、亲密与选择` },
+  { zh:`分享一个让你意识到自己喜欢上某个人的瞬间。`, en:`Share a moment when you realized you had feelings for someone.`, cat:`爱情、亲密与选择` },
+  { zh:`当激情和浪漫消退后，留下来的还算爱情吗？`, en:`When passion and romance fade, is what remains still love?`, cat:`爱情、亲密与选择` },
+  { zh:`如果必须用自己的话定义“爱”，你会怎么定义？`, en:`If you had to define love in your own words, how would you define it?`, cat:`爱情、亲密与选择` },
+  { zh:`你相信一见钟情吗？`, en:`Do you believe in love at first sight?`, cat:`爱情、亲密与选择` },
+  { zh:`不说出口的喜欢有没有价值？`, en:`Does a love left unspoken still have value?`, cat:`爱情、亲密与选择` },
+  { zh:`你认为精神上的动摇从哪一步开始算背叛？`, en:`At what point does emotional attraction to someone else become betrayal?`, cat:`爱情、亲密与选择` },
+  { zh:`恋爱后继续联系前任，是否意味着边界不清？`, en:`Does staying in touch with an ex after starting a new relationship mean the boundaries are unclear?`, cat:`爱情、亲密与选择` },
+  { zh:`暧昧期的哪一个点或行为，最容易增加你的心动值？`, en:`During the talking stage, what kinds of moments or gestures make your heart flutter most?`, cat:`爱情、亲密与选择` },
 ];
 
-// -------- Function Cards (5 types × 4 each = 20) --------
+// -------- Function Cards --------
 const functionCardTypes = [
-  { type:`干杯牌`, color:`#D4AF37`,
+  { type:`干杯牌`, count:4, color:`#D4AF37`,
     zh:`干杯权激活！所有人举起酒杯，为此刻的相聚干一杯！`,
     en:`Cheers! Everyone raise your glass — here's to this moment together!` },
-  { type:`追问牌`, color:`#E53935`,
-    zh:`追问权激活！你有权对后面出现的任何一个问题进行更深层的追问。比如："为什么你这样想？""这改变了你什么？"`,
-    en:`Follow-up activated! You may dig deeper on any future question. E.g. "Why do you think that?" or "How did that change you?"` },
-  { type:`拒答牌`, color:`#42A5F5`,
-    zh:`保护权激活！你有权拒绝回答接下来抽到的任何一个问题，或抵消其他玩家的追问权，无需解释。`,
-    en:`Shield activated! You may skip any upcoming question or block another player's follow-up — no explanation needed.` },
-  { type:`转移牌`, color:`#9C27B0`,
-    zh:`转移权激活！你可以把接下来抽到的任一问题转移给任何其他玩家来回答。`,
-    en:`Transfer activated! You can redirect any upcoming question to any other player of your choice.` },
-  { type:`自由提问牌`, color:`#FF9800`,
-    zh:`你可以在接下来的任何时间问任一玩家任何你想问的问题（当然要尊重边界）。这是你了解彼此的绝佳机会。`,
-    en:`Ask any player anything at any time — within their boundaries. A perfect chance to truly know each other.` }
+  { type:`自由提问牌`, count:2, color:`#FF9800`,
+    zh:`这一题由你来出！`,
+    en:`This one's yours — ask any question you like!` },
+  { type:`游戏牌`, count:4, color:`#43A047`,
+    zh:`发起一局游戏，输的人要喝酒哟！`,
+    en:`Start a game — whoever loses has to take a drink!` }
 ];
+
+const TOPIC_CARD_COUNT = deepTalkCards.length;
+const FUNCTION_CARD_COUNT = functionCardTypes.reduce((total, card) => total + card.count, 0);
+const TOTAL_CARD_COUNT = TOPIC_CARD_COUNT + FUNCTION_CARD_COUNT;
+
+document.getElementById('rules-topic-count').textContent = TOPIC_CARD_COUNT;
+document.getElementById('rules-function-count').textContent = FUNCTION_CARD_COUNT;
+document.querySelectorAll('[data-function-count]').forEach(element => {
+  const cardType = functionCardTypes.find(card => card.type === element.dataset.functionCount);
+  element.textContent = cardType ? cardType.count : 0;
+});
+$statTotal.textContent = TOTAL_CARD_COUNT;
+$statRemaining.textContent = TOTAL_CARD_COUNT;
 
 // -------- Deck Builder --------
 function buildDeck() {
-  const deck = [];
-  // 100 topic cards
-  deepTalkCards.forEach(c => deck.push({ ...c, kind: "topic" }));
-  // 20 function cards (5 types × 4)
+  const deck = deepTalkCards.map((card, index) => ({
+    ...card,
+    id: `topic-${index + 1}`,
+    kind: 'topic'
+  }));
   functionCardTypes.forEach(ft => {
-    for (let i = 0; i < 4; i++) deck.push({ ...ft, kind: "function" });
+    for (let i = 0; i < ft.count; i++) {
+      deck.push({ ...ft, id: `function-${ft.type}-${i + 1}`, kind: 'function' });
+    }
   });
   return deck;
 }
@@ -951,16 +892,49 @@ function nextCard() {
 
 // -------- Save / Load --------
 const SAVE_KEY = 'deep-talk-save';
+const SAVE_VERSION = 2;
 
 function saveGame() {
-  const save = { deck, currentIndex, currentPlayer, history, playerCount };
+  const save = { version: SAVE_VERSION, deck, currentIndex, currentPlayer, history, playerCount };
   localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 }
 
 function loadGame() {
   const raw = localStorage.getItem(SAVE_KEY);
   if (!raw) return null;
-  try { return JSON.parse(raw); } catch(e) { return null; }
+  try {
+    const save = JSON.parse(raw);
+    const safePlayerCount = Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, Number(save.playerCount) || MIN_PLAYERS));
+    const isCurrentDeck = save.version === SAVE_VERSION
+      && Array.isArray(save.deck)
+      && save.deck.length === TOTAL_CARD_COUNT
+      && save.deck.every(card => card && typeof card.id === 'string');
+
+    if (!isCurrentDeck) {
+      return {
+        version: SAVE_VERSION,
+        deck: shuffle(buildDeck()),
+        currentIndex: 0,
+        currentPlayer: 1,
+        history: [],
+        playerCount: safePlayerCount,
+        migrated: true
+      };
+    }
+
+    return {
+      version: SAVE_VERSION,
+      deck: save.deck,
+      currentIndex: Math.min(save.deck.length, Math.max(0, Number(save.currentIndex) || 0)),
+      currentPlayer: Math.min(safePlayerCount, Math.max(1, Number(save.currentPlayer) || 1)),
+      history: Array.isArray(save.history) ? save.history : [],
+      playerCount: safePlayerCount,
+      migrated: false
+    };
+  } catch(e) {
+    clearSave();
+    return null;
+  }
 }
 
 function clearSave() {
@@ -968,7 +942,15 @@ function clearSave() {
 }
 
 function hasSave() {
-  return !!localStorage.getItem(SAVE_KEY);
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) return false;
+  try {
+    JSON.parse(raw);
+    return true;
+  } catch(e) {
+    clearSave();
+    return false;
+  }
 }
 
 // -------- Start / Continue Game --------
@@ -989,6 +971,7 @@ function continueGame() {
   currentPlayer = save.currentPlayer;
   history       = save.history;
   playerCount   = save.playerCount;
+  if (save.migrated) saveGame();
   updatePlayerUI();
   goToGame(true); // skip shuffle on resume
 }
@@ -1001,6 +984,7 @@ function goToGame(skipShuffle) {
   isFlipping = false;
 
   $statPlayers.textContent   = playerCount;
+  $statTotal.textContent     = deck.length;
   $statRemaining.textContent = deck.length - currentIndex;
   document.getElementById('gameover-overlay').classList.remove('show');
 
@@ -1166,12 +1150,6 @@ function runShuffleAnimation() {
       $cardWrapper.style.transform = '';
     }, 500);
   }, 1700);
-}
-
-// -------- Back to Home --------
-function backToHome() {
-  document.getElementById('gameover-overlay').classList.remove('show');
-  showScreen('home-screen');
 }
 
 // -------- Wire Up Buttons --------
