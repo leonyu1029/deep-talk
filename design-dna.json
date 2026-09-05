@@ -1,0 +1,238 @@
+{
+  "meta": {
+    "name": "Midnight Conversation Salon",
+    "description": "A warm, nocturnal editorial design system for an intimate mobile conversation card game.",
+    "source_references": ["Existing Let's Deep Talk single-file mobile web app"],
+    "created_at": "2026-09-05"
+  },
+  "design_system": {
+    "color": {
+      "palette_type": "analogous with warm complementary accent",
+      "primary": { "hex": "#69E6A6", "role": "primary actions, progress, topic accents" },
+      "secondary": { "hex": "#D7C7A1", "role": "editorial warmth and secondary emphasis" },
+      "accent": { "hex": "#F0B86E", "role": "special moments, focus and celebratory detail" },
+      "neutral": {
+        "scale": ["#F7F6F1", "#D8DED9", "#9EAAA3", "#66736C", "#3B4741", "#1A2520", "#070B0A"],
+        "usage": "Light neutrals carry text; dark neutrals create layered ink and forest surfaces."
+      },
+      "semantic": {
+        "success": "#69E6A6",
+        "warning": "#F0B86E",
+        "error": "#FF7B78",
+        "info": "#79B8FF"
+      },
+      "surface": {
+        "background": "#070B0A",
+        "card": "#121C18",
+        "elevated": "#18251F"
+      },
+      "contrast_strategy": "High-contrast reading surfaces with quiet translucent layers and warm accents."
+    },
+    "typography": {
+      "type_scale": {
+        "display": { "size": "34px", "weight": "600", "line_height": "1.12", "tracking": "-0.02em" },
+        "heading_1": { "size": "28px", "weight": "600", "line_height": "1.2", "tracking": "-0.015em" },
+        "heading_2": { "size": "21px", "weight": "650", "line_height": "1.3", "tracking": "-0.01em" },
+        "heading_3": { "size": "15px", "weight": "700", "line_height": "1.4", "tracking": "0.08em" },
+        "body": { "size": "16px", "weight": "450", "line_height": "1.65", "tracking": "0" },
+        "body_small": { "size": "14px", "weight": "450", "line_height": "1.55", "tracking": "0.01em" },
+        "caption": { "size": "12px", "weight": "550", "line_height": "1.4", "tracking": "0.04em" },
+        "overline": { "size": "10px", "weight": "750", "line_height": "1.3", "tracking": "0.18em" }
+      },
+      "font_families": {
+        "heading": "Georgia, Songti SC, STSong, Noto Serif SC, serif",
+        "body": "-apple-system, BlinkMacSystemFont, SF Pro Text, PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif",
+        "mono": "SFMono-Regular, Consolas, Liberation Mono, monospace"
+      },
+      "font_style_notes": "Literary serif for reflective prompts; humanist system sans for controls and English support text."
+    },
+    "spacing": {
+      "base_unit": "4px",
+      "scale": ["4px", "8px", "12px", "16px", "20px", "24px", "32px", "40px", "48px"],
+      "content_density": "comfortable",
+      "section_rhythm": "Compact controls, generous breathing room around the card and primary question."
+    },
+    "layout": {
+      "grid_system": "single-column fluid mobile composition",
+      "max_content_width": "420px",
+      "columns": "1",
+      "gutter": "20px",
+      "breakpoints": ["360px", "430px", "768px"],
+      "alignment_tendency": "centered with editorial vertical hierarchy"
+    },
+    "shape": {
+      "border_radius": { "small": "10px", "medium": "18px", "large": "28px", "pill": "999px" },
+      "border_usage": "Subtle one-pixel luminous borders on elevated surfaces.",
+      "divider_style": "Short accent rules and low-contrast hairlines."
+    },
+    "elevation": {
+      "shadow_style": "soft diffused and layered",
+      "levels": {
+        "low": "0 8px 24px rgba(0,0,0,.22)",
+        "medium": "0 20px 60px rgba(0,0,0,.38)",
+        "high": "0 32px 90px rgba(0,0,0,.55)"
+      },
+      "depth_cues": "Overlapping ambient glows, translucent borders, blur and shadow falloff."
+    },
+    "iconography": {
+      "style": "minimal geometric symbols",
+      "stroke_weight": "1.5px",
+      "size_scale": ["16px", "20px", "24px", "32px"],
+      "preferred_set": "native symbols and custom CSS geometry"
+    },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "duration_scale": { "micro": "160ms", "normal": "360ms", "macro": "720ms" },
+      "entrance_pattern": "soft fade with shallow upward movement",
+      "exit_pattern": "quick fade with slight scale reduction",
+      "philosophy": "calm, tactile and cinematic without delaying play"
+    },
+    "components": {
+      "button_style": "Pill buttons with luminous primary fill or translucent outlined surface.",
+      "input_style": "Circular count controls grouped inside a frosted panel.",
+      "card_style": "Tall editorial card with double border, ambient edge glow and generous text space.",
+      "navigation_pattern": "Minimal top status capsule and bottom action bar.",
+      "modal_style": "Frosted bottom sheet with a soft border and large upper corners.",
+      "list_style": "Separated translucent rows with compact metadata.",
+      "component_notes": "Topic category is visible on-card; function cards inherit their semantic accent color."
+    }
+  },
+  "design_style": {
+    "aesthetic": {
+      "mood": ["intimate", "reflective", "warm", "nocturnal", "quietly playful"],
+      "visual_metaphor": "A private late-night salon lit by a small green lamp and candlelight.",
+      "era_influence": "Contemporary digital editorial with subtle art-deco restraint.",
+      "genre": "premium mobile conversation game",
+      "personality_traits": ["thoughtful", "welcoming", "confident", "discreet"],
+      "adjectives": ["inky", "luminous", "tactile", "literary", "calm"]
+    },
+    "visual_language": {
+      "complexity": "moderate",
+      "ornamentation": "subtle accents",
+      "whitespace_usage": "Generous around prompts, tighter around supporting controls.",
+      "visual_weight_distribution": "The card is dominant; interface chrome remains quiet.",
+      "focal_strategy": "single hero card with progressive reveal",
+      "contrast_level": "high for content, low for atmosphere",
+      "texture_usage": "Fine CSS grain and soft radial light fields."
+    },
+    "composition": {
+      "hierarchy_method": "spatial isolation, serif scale contrast and controlled color weight",
+      "balance_type": "symmetric",
+      "flow_direction": "vertical",
+      "grouping_strategy": "frosted control clusters surrounding an isolated card",
+      "negative_space_role": "Creates calm and makes each question feel consequential."
+    },
+    "imagery": {
+      "photo_treatment": "none",
+      "illustration_style": "abstract linework only",
+      "graphic_elements": "concentric card borders, soft orbs and a quote-mark monogram",
+      "pattern_usage": "restrained geometric line pattern on card backs",
+      "image_shape": "large rounded rectangles"
+    },
+    "interaction_feel": {
+      "feedback_style": "immediate tactile compression and luminous focus",
+      "hover_behavior": "small lift and border brightening on pointer devices",
+      "transition_personality": "smooth glide with restrained spring",
+      "loading_style": "brief fanned-card shuffle",
+      "microinteraction_density": "moderate"
+    },
+    "brand_voice_in_ui": {
+      "tone": "warm, direct and quietly encouraging",
+      "formality": "casual-polished",
+      "cta_style": "friendly invitation",
+      "empty_state_approach": "gentle and concise",
+      "error_tone": "calm and non-judgmental"
+    }
+  },
+  "visual_effects": {
+    "overview": {
+      "effect_intensity": "subtle-accent",
+      "performance_tier": "lightweight",
+      "fallback_strategy": "Disable ambient animation and shorten transitions when reduced motion is requested.",
+      "primary_technology": "CSS only with vanilla JavaScript"
+    },
+    "background_effects": {
+      "type": "gradient-animation",
+      "description": "Slow, low-opacity emerald and amber radial light fields behind the interface.",
+      "technology": "CSS gradients and keyframes",
+      "params": {
+        "color_palette": ["#69E6A6", "#F0B86E", "#070B0A"],
+        "speed": "18s",
+        "density": "sparse",
+        "opacity": "0.18",
+        "blend_mode": "screen"
+      }
+    },
+    "particle_systems": {
+      "enabled": false,
+      "type": "none",
+      "description": "No particle system; conversation remains the focus.",
+      "technology": "none",
+      "params": { "count": "0", "shape": "none", "size_range": "0", "movement_pattern": "none", "color_behavior": "none", "interaction": "none", "spawn_area": "none" }
+    },
+    "3d_elements": {
+      "enabled": true,
+      "type": "product-viewer",
+      "description": "A tactile two-sided card flip with perspective depth.",
+      "technology": "CSS 3D transforms",
+      "params": {
+        "renderer": "browser CSS compositor",
+        "lighting": "gradient edge highlights",
+        "camera": "1200px perspective",
+        "materials": "matte dark paper and translucent lacquer",
+        "geometry": "rounded rectangular card",
+        "post_processing": ["soft shadow", "edge glow"],
+        "interaction_model": "tap or upward swipe"
+      }
+    },
+    "shader_effects": {
+      "enabled": false,
+      "type": "none",
+      "description": "No shaders are required.",
+      "technology": "none",
+      "params": { "uniforms": [], "vertex_manipulation": "none", "fragment_output": "none", "noise_type": "none", "distortion": "none" }
+    },
+    "scroll_effects": {
+      "parallax": { "enabled": false, "layers": "0", "depth_range": "0", "speed_curve": "none" },
+      "scroll_triggered_animations": { "enabled": false, "trigger_points": [], "animation_type": "none", "scrub_behavior": "none" },
+      "scroll_morphing": { "enabled": false, "description": "The app uses fixed screens rather than page scrolling." }
+    },
+    "text_effects": {
+      "type": "gradient-fill",
+      "description": "A static mint-to-warm highlight on the brand wordmark.",
+      "technology": "CSS background-clip",
+      "params": { "split_strategy": "none", "animation_per_unit": "none", "stagger": "0", "effect_style": "restrained luminous gradient" }
+    },
+    "cursor_effects": {
+      "enabled": false,
+      "type": "none",
+      "description": "Native cursor and touch behavior are retained.",
+      "params": { "shape": "default", "size": "default", "blend_mode": "normal", "trail": "none", "interaction_zone": "none" }
+    },
+    "image_effects": {
+      "type": "none",
+      "description": "The interface contains no image-led content.",
+      "technology": "none",
+      "params": { "filter_pipeline": [], "hover_transform": "none", "reveal_animation": "none", "distortion_type": "none" }
+    },
+    "glassmorphism_neumorphism": {
+      "enabled": true,
+      "style": "frosted-layers",
+      "params": { "blur_radius": "18px", "transparency": "0.72", "border_treatment": "1px white at 10% opacity", "shadow_type": "soft diffused", "light_source_angle": "top-left" }
+    },
+    "canvas_drawings": {
+      "enabled": false,
+      "type": "none",
+      "description": "No canvas layer is needed for the restrained visual direction.",
+      "technology": "none",
+      "params": { "draw_method": "none", "animation_loop": "none", "color_scheme": [], "responsiveness": "not applicable", "interaction": "none" }
+    },
+    "svg_animations": {
+      "enabled": false,
+      "type": "none",
+      "description": "No animated SVG assets are used.",
+      "params": { "animation_method": "none", "path_morphing": "none", "stroke_animation": "none", "filter_effects": [] }
+    },
+    "composite_notes": "Ambient gradients, frosted controls, layered card borders and CSS 3D flipping create depth without external dependencies. All atmospheric motion is disabled under prefers-reduced-motion."
+  }
+}
